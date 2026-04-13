@@ -14,8 +14,11 @@ from fastapi import FastAPI, WebSocket
 from starlette.websockets import WebSocketDisconnect
 
 from broadcaster import Broadcaster
+from briefing import generate_briefing
 from fetcher import (
     POLL_INTERVAL,
+    _is_fetchable_exhibit,
+    fetch_exhibit_text,
     fetch_feed,
     fetch_filing_detail,
     load_ticker_map,
@@ -122,6 +125,25 @@ async def poll_loop() -> None:
                         None, fetch_filing_detail, entry["url"]
                     )
                     filing = build_filing(entry, detail, ticker_map)
+
+                    # Fetch exhibit text (EX-99.x only, max 3)
+                    fetchable = [
+                        ex for ex in detail.get("exhibits", [])
+                        if _is_fetchable_exhibit(ex["type"])
+                    ][:3]
+                    exhibit_texts: dict[str, str] = {}
+                    for ex in fetchable:
+                        html = await loop.run_in_executor(
+                            None, fetch_exhibit_text, ex["url"]
+                        )
+                        if html:
+                            exhibit_texts[ex["type"]] = html
+
+                    # Generate LLM briefing
+                    filing.briefing = await loop.run_in_executor(
+                        None, generate_briefing, filing, exhibit_texts
+                    )
+
                     await broadcaster.broadcast(asdict(filing))
                     seen[entry["id"]] = entry["updated"]
                     save_seen(seen)

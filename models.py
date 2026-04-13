@@ -18,6 +18,13 @@ class Exhibit:
 
 
 @dataclass
+class Briefing:
+    headline: str
+    bullets: list[str]
+    company_context: str
+
+
+@dataclass
 class Filing:
     id: str           # EDGAR entry ID — dedup key
     title: str        # company name
@@ -28,3 +35,4 @@ class Filing:
     url: str          # EDGAR index URL
     items: list[Item] = field(default_factory=list)
     exhibits: list[Exhibit] = field(default_factory=list)
+    briefing: Briefing | None = None

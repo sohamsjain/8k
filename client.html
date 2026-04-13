@@ -397,6 +397,57 @@
     }
     .item.open .item-body { display: block; }
 
+    /* ── Briefing ──────────────────────────────────────────────────────── */
+
+    .briefing {
+      background: rgba(91, 123, 255, 0.06);
+      border: 1px solid rgba(91, 123, 255, 0.18);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+
+    .briefing-headline {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .briefing-bullets {
+      list-style: none;
+      margin-bottom: 10px;
+    }
+
+    .briefing-bullets li {
+      font-size: 13px;
+      color: var(--text2);
+      line-height: 1.7;
+      padding-left: 16px;
+      position: relative;
+      margin-bottom: 4px;
+    }
+
+    .briefing-bullets li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .briefing-context {
+      font-size: 12px;
+      color: var(--text3);
+      font-style: italic;
+      line-height: 1.6;
+    }
+
     /* ── Exhibits ───────────────────────────────────────────────────────── */
 
     .ex-row {
@@ -543,6 +594,14 @@
     countEl.style.display = '';
     countEl.textContent = `${total} filing${total === 1 ? '' : 's'}`;
 
+    const b = f.briefing;
+    const briefingHtml = b && b.headline ? `
+      <div class="briefing">
+        <div class="briefing-headline">${esc(b.headline)}</div>
+        ${(b.bullets ?? []).length ? `<ul class="briefing-bullets">${b.bullets.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
+        ${b.company_context ? `<div class="briefing-context">${esc(b.company_context)}</div>` : ''}
+      </div>` : '';
+
     const itemsHtml = (f.items ?? []).map(it => {
       const tc  = TIER[it.tier] ?? 't3';
       const has = it.text?.trim();
@@ -589,6 +648,7 @@
             View on EDGAR ↗
           </a>
         </div>
+        ${briefingHtml}
         ${itemsHtml ? `<div class="section-label">Items Disclosed</div><div class="items">${itemsHtml}</div>` : ''}
         ${exHtml    ? `<div class="section-label">Exhibits</div><div class="exhibits">${exHtml}</div>`       : ''}
       </div>`;

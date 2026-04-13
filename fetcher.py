@@ -189,6 +189,30 @@ def fetch_filing_detail(index_url: str) -> dict:
 
 
 # ---------------------------------------------------------------------------
+# Exhibit text fetching
+# ---------------------------------------------------------------------------
+
+def _is_fetchable_exhibit(ex_type: str) -> bool:
+    return ex_type.upper().startswith("EX-99")
+
+
+def fetch_exhibit_text(url: str) -> str:
+    """Fetch exhibit HTML. Returns empty string for PDFs, binary, or on failure."""
+    if not url or url.lower().endswith(".pdf"):
+        return ""
+    try:
+        time.sleep(0.1)  # SEC fair-access politeness
+        raw = fetch_url(url)
+        # Quick binary check — if no HTML markers in first 2KB, skip
+        head = raw[:2048].decode("utf-8", errors="replace").lower()
+        if "<html" not in head and "<body" not in head:
+            return ""
+        return raw.decode("utf-8", errors="replace")
+    except Exception:
+        return ""
+
+
+# ---------------------------------------------------------------------------
 # Ticker map
 # ---------------------------------------------------------------------------
 
